@@ -35,16 +35,59 @@
     </div>
   </section>
 
+  <!-- ============ SETTINGS ============ -->
+  <section class="screen hidden" id="screen-settings">
+    <button class="icon-btn" id="btn-settings-back" type="button" aria-label="Back">&#8592;</button>
+    <header class="dash-head">
+      <h2 data-i18n="settings">Settings</h2>
+      <p data-i18n="settingsSub">Everything the cube does, in one place</p>
+    </header>
+    <div class="set-scroll">
+      <section class="set-group">
+        <h3 data-i18n="theme">Theme</h3>
+        <div class="seg" id="set-theme">
+          <button type="button" data-v="light" data-i18n="light">Light mode</button>
+          <button type="button" data-v="dark" data-i18n="dark">Dark mode</button>
+        </div>
+      </section>
+      <section class="set-group">
+        <h3 data-i18n="language">Language</h3>
+        <div class="seg" id="set-lang">
+          <button type="button" data-v="en">English</button>
+          <button type="button" data-v="ar">العربية</button>
+        </div>
+      </section>
+      <section class="set-group">
+        <h3 data-i18n="sound">Sound</h3>
+        <div class="set-row">
+          <span data-i18n="changeSound">Session change sound</span>
+          <button class="switch" id="set-snd-change" type="button" role="switch" aria-checked="true"><i></i></button>
+        </div>
+        <div class="set-row">
+          <span data-i18n="tickSound">Ticking every second</span>
+          <button class="switch" id="set-snd-tick" type="button" role="switch" aria-checked="false"><i></i></button>
+        </div>
+      </section>
+      <section class="set-group">
+        <h3 data-i18n="cubeLook">Cube look</h3>
+        <div class="seg" id="set-cube">
+          <button type="button" data-v="classic" data-i18n="classic">Classic</button>
+          <button type="button" data-v="plain" data-i18n="plain">Plain</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
   <!-- ============ SETUP ============ -->
   <section class="screen hidden" id="screen-setup">
     <header class="setup-head">
-      <h2>Four timers</h2>
-      <p>Pick a type and a length for each one</p>
+      <h2 data-i18n="setupTitle">Four timers</h2>
+      <p data-i18n="setupSub">Pick a type and a length for each one</p>
     </header>
     <ul class="setup-list" id="setup-list"></ul>
     <div class="actions actions--row">
-      <button class="ghost" id="btn-back-landing" type="button">Back</button>
-      <button class="pill" id="btn-run" type="button">Start</button>
+      <button class="ghost" id="btn-back-landing" type="button" data-i18n="back">Back</button>
+      <button class="pill" id="btn-run" type="button" data-i18n="start">Start</button>
     </div>
     <p class="fine" id="perm-note" hidden></p>
     <button class="flip" id="btn-mirror" type="button">Swipe or rotation feels reversed? Tap here</button>
@@ -67,7 +110,7 @@
   <section class="screen hidden" id="screen-finished">
     <div class="done-wrap">
       <p class="done-kicker">4 / 4</p>
-      <h2 class="done-title">Pomodoro finished</h2>
+      <h2 class="done-title" data-i18n="finished">Pomodoro finished</h2>
       <p class="done-sub">All four timers are done. Restart to run them again, or go back to the main menu.</p>
     </div>
     <div class="actions">

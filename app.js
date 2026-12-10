@@ -162,7 +162,15 @@
         userPaused: false
       };
     }),
-    history: {}          // 'YYYY-MM-DD' -> { study: ms, work: ms, rest: ms }
+    history: {},         // 'YYYY-MM-DD' -> { study: ms, work: ms, rest: ms }
+    settings: {
+      theme: 'dark',        // dark | light
+      lang: 'en',           // en | ar
+      changeSound: true,    // knock when moving between sessions
+      tickSound: false,     // a tick every second while a timer runs
+      cubeLook: 'classic'   // classic = depleting ring around the digits, plain = bare black face
+    },
+    lastTickSec: null
   };
 
   function save() {
@@ -178,7 +186,8 @@
             remainingMs: remainingOf(t), runningSince: t.runningSince, userPaused: !!t.userPaused
           };
         }),
-        history: state.history
+        history: state.history,
+        settings: state.settings
       }));
     } catch (e) { /* private mode */ }
   }
@@ -201,6 +210,14 @@
       tm.runningSince = typeof t.runningSince === 'number' ? t.runningSince : null;
       tm.userPaused = !!t.userPaused;
     });
+    if (d.settings && typeof d.settings === 'object') {
+      var st = state.settings, ds = d.settings;
+      if (ds.theme === 'light' || ds.theme === 'dark') st.theme = ds.theme;
+      if (ds.lang === 'ar' || ds.lang === 'en') st.lang = ds.lang;
+      if (typeof ds.changeSound === 'boolean') st.changeSound = ds.changeSound;
+      if (typeof ds.tickSound === 'boolean') st.tickSound = ds.tickSound;
+      if (ds.cubeLook === 'classic' || ds.cubeLook === 'plain') st.cubeLook = ds.cubeLook;
+    }
     if (d.history && typeof d.history === 'object') {
       Object.keys(d.history).forEach(function (k) {
         if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(k)) return;
@@ -282,15 +299,17 @@
   /* ------------------------------------------------------------------ *
    * Faces
    * ------------------------------------------------------------------ */
+  var MENU_LABEL = ['Start New', 'Continue', 'Dashboard', 'Settings'];
+
   function buildFace(i) {
     var face = document.createElement('div');
     face.className = 'face face--' + FACE_CLASS[i];
     face.dataset.face = String(i);
 
-    face.appendChild(ringSvg());
-
     var inner = document.createElement('div');
     inner.className = 'face__inner';
+    // the ring lives inside the plate so it paints above the face background
+    inner.appendChild(ringSvg());
 
     var title = document.createElement('div');
     title.className = 'face__title';
@@ -313,6 +332,18 @@
     num.textContent = (i + 1) + '/4';
     meta.appendChild(num);
     inner.appendChild(meta);
+
+    var menu = document.createElement('div');
+    menu.className = 'face__menu';
+    var mlabel = document.createElement('span');
+    mlabel.className = 'face__menu-label';
+    mlabel.textContent = MENU_LABEL[i];
+    menu.appendChild(mlabel);
+    var mhint = document.createElement('span');
+    mhint.className = 'face__menu-hint';
+    mhint.textContent = 'Tap to open';
+    menu.appendChild(mhint);
+    inner.appendChild(menu);
 
     face.appendChild(inner);
     return face;
@@ -447,7 +478,7 @@
   function togglePause(i) {
     var t = state.timers[i];
     var rem = remainingOf(t);
-    if (rem <= 0) { toast(titleOf(i) + ' is done, tap three times to reset'); return; }
+    if (rem <= 0) { toast(titleOf(i) + ' is done, double tap to reset'); return; }
     if (t.runningSince) {
       t.remainingMs = rem;
       t.runningSince = null;
@@ -761,6 +792,7 @@
 
   // short dry knock: filtered noise burst over a low thump, like a cube set down on wood
   function flipSound() {
+    if (!state.settings.changeSound) return;
     var ctx = audio();
     if (!ctx) return;
     try {
@@ -940,6 +972,11 @@
     if (state.phase !== 'run' || !sessionActive) return;
     var t = state.timers[state.face];
     var rem = remainingOf(t);
+    var sec = Math.ceil(rem / 1000);
+    if (sec !== state.lastTickSec) {
+      state.lastTickSec = sec;
+      if (rem > 0) tickClick();
+    }
     var el = faceEl(runCube, state.face);
     if (el) {
       setDigits(el.querySelector('.face__digits'), fmt(rem));
@@ -1013,10 +1050,11 @@
    * Screens
    * ------------------------------------------------------------------ */
   var landingCube = $('landing-cube');
+  var landingExit = false;   // true while the landing cube plays its exit animation
   var runCube = $('run-cube');
 
   function show(id) {
-    ['screen-landing', 'screen-setup', 'screen-run', 'screen-finished', 'screen-dashboard'].forEach(function (s) {
+    ['screen-landing', 'screen-setup', 'screen-run', 'screen-finished', 'screen-dashboard', 'screen-settings'].forEach(function (s) {
       $(s).classList.toggle('hidden', s !== id);
     });
   }
@@ -1031,6 +1069,45 @@
     save();
   }
 
+  /* ------------------------------------------------------------------ *
+   * Home cube menu: each of the four faces is a menu entry. Rotate the
+   * cube to a face and tap it.
+   * ------------------------------------------------------------------ */
+  function updateMenuFaces() {
+    var faces = landingCube.querySelectorAll('.face[data-face]');
+    for (var i = 0; i < faces.length; i++) {
+      var idx = parseInt(faces[i].dataset.face, 10);
+      var off = idx === 1 && !state.savedSession;   // Continue with nothing to resume
+      faces[i].classList.toggle('face--menu-off', off);
+    }
+  }
+
+  function openMenuFace(i) {
+    if (i === 0) { startNewFlow(); return; }
+    if (i === 1) {
+      if (state.savedSession) { buzz(8); continueSession(); }
+      else toast('Nothing to continue yet, start a new session first');
+      return;
+    }
+    if (i === 2) { buzz(8); goDashboard(); return; }
+    if (i === 3) { buzz(8); goSettings(); return; }
+  }
+
+  function startNewFlow() {
+    audio();
+    requestMotionPermission().then(function (ok) {
+      orient.granted = ok;
+      var note = $('perm-note');
+      if (!ok) {
+        orient.manual = true;
+        note.hidden = false;
+        note.textContent = 'The browser refused motion access, so you change the timer by swiping on the cube. You can allow it later in the site settings in Safari or Chrome.';
+        showManual(true);
+      }
+      playLandingExit(goSetup);
+    });
+  }
+
   function goLanding() {
     state.phase = 'landing';
     sessionActive = false;
@@ -1039,7 +1116,38 @@
     show('screen-landing');
     paintAll();
     showContinue(state.savedSession);
+    updateMenuFaces();
     save();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Landing exit: the cube snaps square to the first face, then grows
+   * toward the camera while the landing copy fades, then setup appears.
+   * Transform and opacity only, and skipped entirely for reduced motion.
+   * ------------------------------------------------------------------ */
+  var SNAP_MS = 200, ZOOM_MS = 330;
+
+  function playLandingExit(done) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var screen = $('screen-landing');
+    if (reduce || !landingCube || !screen) { done(); return; }
+    landingExit = true;
+    landingCube.classList.remove('cube--drag');
+    landingCube.classList.add('cube--snap');
+    landingCube.style.transform = 'rotateX(-11deg) rotateY(0deg) scale(1)';
+    setTimeout(function () {
+      landingCube.classList.remove('cube--snap');
+      landingCube.classList.add('cube--zoom');
+      landingCube.style.transform = 'rotateX(-11deg) rotateY(0deg) scale(2.6)';
+      screen.classList.add('landing-out');
+      setTimeout(function () {
+        landingCube.classList.remove('cube--zoom');
+        landingCube.style.transform = '';
+        screen.classList.remove('landing-out');
+        landingExit = false;
+        done();
+      }, ZOOM_MS);
+    }, SNAP_MS);
   }
 
   function goSetup() {
@@ -1083,6 +1191,112 @@
         '<span class="dash-row__val">' + fmtDur(sums[c.key] || 0) + '</span>';
       list.appendChild(li);
     });
+  }
+
+  function openHelp() { $('help-sheet').classList.remove('hidden'); }
+
+  /* ------------------------------------------------------------------ *
+   * Settings
+   * ------------------------------------------------------------------ */
+  var I18N = {
+    en: {
+      settings: 'Settings', settingsSub: 'Everything the cube does, in one place',
+      theme: 'Theme', light: 'Light mode', dark: 'Dark mode',
+      language: 'Language', sound: 'Sound',
+      changeSound: 'Session change sound', tickSound: 'Ticking every second',
+      cubeLook: 'Cube look', classic: 'Classic', plain: 'Plain',
+      menuStart: 'Start New', menuContinue: 'Continue', menuDashboard: 'Dashboard', menuSettings: 'Settings',
+      tapToOpen: 'Tap to open', setupTitle: 'Four timers',
+      setupSub: 'Pick a type and a length for each one', back: 'Back', start: 'Start',
+      finished: 'Pomodoro finished'
+    },
+    ar: {
+      settings: 'الإعدادات', settingsSub: 'كل حاجة الكيوب بيعملها في مكان واحد',
+      theme: 'الشكل', light: 'فاتح', dark: 'غامق',
+      language: 'اللغة', sound: 'الصوت',
+      changeSound: 'صوت الانتقال بين الجلسات', tickSound: 'تكّة كل ثانية',
+      cubeLook: 'شكل الكيوب', classic: 'الكلاسيكي', plain: 'البسيط',
+      menuStart: 'ابدأ جديد', menuContinue: 'كمّل', menuDashboard: 'الإحصائيات', menuSettings: 'الإعدادات',
+      tapToOpen: 'دوس للفتح', setupTitle: 'أربع تايمرات',
+      setupSub: 'اختار النوع والمدة لكل واحد', back: 'رجوع', start: 'ابدأ',
+      finished: 'خلصت البومودورو'
+    }
+  };
+
+  function t(key) {
+    var lang = state.settings.lang === 'ar' ? 'ar' : 'en';
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function applyLang() {
+    var lang = state.settings.lang === 'ar' ? 'ar' : 'en';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      if (I18N[lang][k]) nodes[i].textContent = I18N[lang][k];
+    }
+    var labels = [t('menuStart'), t('menuContinue'), t('menuDashboard'), t('menuSettings')];
+    var faces = landingCube.querySelectorAll('.face[data-face]');
+    for (var j = 0; j < faces.length; j++) {
+      var idx = parseInt(faces[j].dataset.face, 10);
+      var lab = faces[j].querySelector('.face__menu-label');
+      var hint = faces[j].querySelector('.face__menu-hint');
+      if (lab) lab.textContent = labels[idx];
+      if (hint) hint.textContent = t('tapToOpen');
+    }
+  }
+
+  function applySettings() {
+    var st = state.settings;
+    document.body.classList.toggle('theme-light', st.theme === 'light');
+    document.body.classList.toggle('cube-plain', st.cubeLook === 'plain');
+    applyLang();
+    var segs = [['set-theme', st.theme], ['set-lang', st.lang], ['set-cube', st.cubeLook]];
+    segs.forEach(function (pair) {
+      var host = $(pair[0]);
+      if (!host) return;
+      var btns = host.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('on', btns[i].dataset.v === pair[1]);
+      }
+    });
+    setSwitch('set-snd-change', st.changeSound);
+    setSwitch('set-snd-tick', st.tickSound);
+  }
+
+  function setSwitch(id, on) {
+    var b = $(id);
+    if (!b) return;
+    b.classList.toggle('on', !!on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+
+  function goSettings() {
+    state.phase = 'settings';
+    pauseAll();
+    releaseAwake();
+    show('screen-settings');
+    applySettings();
+    save();
+  }
+
+  function tickClick() {
+    if (!state.settings.tickSound) return;
+    var ctx = audio();
+    if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime + 0.005;
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1180, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.035);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + 0.05);
+    } catch (e) {}
   }
 
   function goDashboard() {
@@ -1230,20 +1444,7 @@
    * Wiring
    * ------------------------------------------------------------------ */
   function bind() {
-    $('btn-start').addEventListener('click', function () {
-      audio();
-      requestMotionPermission().then(function (ok) {
-        orient.granted = ok;
-        var note = $('perm-note');
-        if (!ok) {
-          orient.manual = true;
-          note.hidden = false;
-          note.textContent = 'The browser refused motion access, so you change the timer by swiping on the cube. You can allow it later in the site settings in Safari or Chrome.';
-          showManual(true);
-        }
-        goSetup();
-      });
-    });
+    $('btn-start').addEventListener('click', startNewFlow);
 
     document.addEventListener('pointerdown', function () { audio(); }, { passive: true });
     $('btn-back-landing').addEventListener('click', goLanding);
@@ -1291,7 +1492,33 @@
       if (dash.from > dash.to) dash.from = dash.to;
       renderDashboard();
     });
-    function openHelp() { $('help-sheet').classList.remove('hidden'); }
+    function bindSeg(id, key) {
+      var host = $(id);
+      if (!host) return;
+      host.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('button[data-v]') : null;
+        if (!b) return;
+        state.settings[key] = b.dataset.v;
+        buzz(8);
+        applySettings();
+        save();
+      });
+    }
+    bindSeg('set-theme', 'theme');
+    bindSeg('set-lang', 'lang');
+    bindSeg('set-cube', 'cubeLook');
+    $('set-snd-change').addEventListener('click', function () {
+      state.settings.changeSound = !state.settings.changeSound;
+      if (state.settings.changeSound) flipSound();
+      applySettings(); save();
+    });
+    $('set-snd-tick').addEventListener('click', function () {
+      state.settings.tickSound = !state.settings.tickSound;
+      if (state.settings.tickSound) tickClick();
+      applySettings(); save();
+    });
+    $('btn-settings-back').addEventListener('click', goLanding);
+
     $('btn-help-home').addEventListener('click', openHelp);
     $('btn-help-run').addEventListener('click', openHelp);
     $('help-close').addEventListener('click', function () { $('help-sheet').classList.add('hidden'); });
@@ -1370,7 +1597,7 @@
       togglePause(state.face);                          // single tap: pause / resume
     }
 
-    var swipe = { active: false, x: 0, y: 0, dx: 0, dy: 0, t: 0, moved: false, id: null, lockUntil: 0 };
+    var swipe = { active: false, x: 0, y: 0, dx: 0, dy: 0, t: 0, moved: false, id: null, lockUntil: 0, onCube: false };
 
     function previewDrag(dx) {
       var lean = Math.max(-30, Math.min(30, dx * 0.32));
@@ -1415,6 +1642,8 @@
       swipe.x = e.clientX; swipe.y = e.clientY;
       swipe.dx = 0; swipe.dy = 0;
       swipe.t = now(); swipe.moved = false;
+      // taps count only when the finger went down on the cube itself
+      swipe.onCube = !!runCube && (e.target === runCube || runCube.contains(e.target));
     });
 
     stage.addEventListener('pointermove', function (e) {
@@ -1440,6 +1669,7 @@
       endDrag();
       if (did) return;
       if (swipe.moved) return;              // a drag that was not a clean swipe does nothing
+      if (!swipe.onCube) { taps = []; return; }   // empty space: taps do nothing at all
       taps.push(now());
       buzz(6);
       if (tapTimer) clearTimeout(tapTimer);
@@ -1493,6 +1723,7 @@
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var ax = -24, ay = -20, vx = 0, vy = 0;
     var dragging = false, lastX = 0, lastY = 0, lastT = 0, idleAt = 0;
+    var downX = 0, downY = 0, moved = 0;
 
     landingCube.classList.remove('cube--spin');
 
@@ -1501,6 +1732,7 @@
     }
 
     function frame(now) {
+      if (landingExit) { requestAnimationFrame(frame); return; }
       if (!dragging) {
         if (vy || vx) {
           ay += vy; ax += vx;
@@ -1510,7 +1742,7 @@
           if (ax < -55) { ax = -55; vx = 0; }
           if (ax > 28) { ax = 28; vx = 0; }
           apply();
-        } else if (!reduce && now > idleAt) {
+        } else if (!reduce && now > idleAt && !landingCube.classList.contains('cube--menu')) {
           ay += 0.06;
           apply();
         }
@@ -1522,6 +1754,7 @@
       if (e.isPrimary === false) return;
       dragging = true; vy = 0; vx = 0;
       lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+      downX = e.clientX; downY = e.clientY; moved = 0;
       landingCube.classList.add('cube--drag');
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
     }, { passive: true });
@@ -1538,15 +1771,42 @@
       vy = Math.max(-9, Math.min(9, (dx * 0.42) / dt * 16));
       vx = Math.max(-6, Math.min(6, (-dy * 0.42) / dt * 16));
       lastX = e.clientX; lastY = e.clientY; lastT = now;
+      moved = Math.max(moved, Math.sqrt((e.clientX - downX) * (e.clientX - downX) + (e.clientY - downY) * (e.clientY - downY)));
       apply();
     }, { passive: true });
 
-    function end() {
+    function frontFaceIndex() {
+      return ((Math.round(-ay / 90) % 4) + 4) % 4;
+    }
+
+    function snapToNearestFace() {
+      var idx = Math.round(-ay / 90);
+      var target = -90 * idx;
+      var turns = Math.round((ay - target) / 360);
+      ay = target + turns * 360;
+      ax = -11;
+      vy = 0; vx = 0;
+      landingCube.classList.add('cube--snap');
+      apply();
+      setTimeout(function () { landingCube.classList.remove('cube--snap'); }, 260);
+    }
+
+    function end(e) {
       if (!dragging) return;
       dragging = false;
       landingCube.classList.remove('cube--drag');
       idleAt = performance.now() + 1800;
       if (performance.now() - lastT > 90) { vy = 0; vx = 0; }
+      if (moved >= 12) snapToNearestFace();
+      // a still finger on a face opens that face's entry
+      if (moved < 12 && e && e.clientX != null && !landingExit) {
+        // the cube box itself projects to a line at right angles, so use the stage square it sits in
+        var box = stage.getBoundingClientRect();
+        var ccx = box.left + box.width / 2, ccy = box.top + box.height / 2;
+        var half = Math.min(box.width, box.height) * 0.5;
+        var inside = Math.abs(e.clientX - ccx) <= half && Math.abs(e.clientY - ccy) <= half;
+        if (inside) openMenuFace(frontFaceIndex());
+      }
     }
     stage.addEventListener('pointerup', end, { passive: true });
     stage.addEventListener('pointercancel', end, { passive: true });
@@ -1557,6 +1817,7 @@
 
   function boot() {
     buildCube(landingCube);
+    landingCube.classList.add('cube--menu');
     buildCube(runCube);
     setupFreeRotate();
     load();
@@ -1572,6 +1833,7 @@
     }
     refreshPermUI();
 
+    applySettings();
     goLanding();
     if (state.savedSession) showContinue(true);
   }
