@@ -135,10 +135,11 @@
     var kids = svg.childNodes;
     for (var i = 0; i < kids.length; i++) {
       var c = kids[i];
-      if (!active) { c.setAttribute('stroke', 'rgba(255,255,255,.10)'); continue; }
+      if (!active) { c.setAttribute('data-on', '0'); c.setAttribute('stroke', 'rgba(255,255,255,.10)'); continue; }
       var consumed = (i + 0.5) / SEGS <= (1 - frac);
       // full ring reads as a colour wheel; as time runs out the hues slide to red
       var hue = ((i * (360 / SEGS)) * frac + 360) % 360;
+      c.setAttribute('data-on', consumed ? '0' : '1');
       c.setAttribute('stroke', consumed
         ? 'hsla(' + hue.toFixed(0) + ',40%,28%,.5)'
         : 'hsl(' + hue.toFixed(0) + ',92%,58%)');
@@ -216,7 +217,7 @@
       if (ds.lang === 'ar' || ds.lang === 'en') st.lang = ds.lang;
       if (typeof ds.changeSound === 'boolean') st.changeSound = ds.changeSound;
       if (typeof ds.tickSound === 'boolean') st.tickSound = ds.tickSound;
-      if (ds.cubeLook === 'classic' || ds.cubeLook === 'plain') st.cubeLook = ds.cubeLook;
+      if (SHAPES.some(function (sh) { return sh.id === ds.cubeLook; })) st.cubeLook = ds.cubeLook;
     }
     if (d.history && typeof d.history === 'object') {
       Object.keys(d.history).forEach(function (k) {
@@ -1248,12 +1249,65 @@
     }
   }
 
+  var SHAPES = [
+    { id: 'classic', en: 'Classic', ar: 'كلاسيكي' },
+    { id: 'plain', en: 'Plain black', ar: 'أسود بسيط' },
+    { id: 'medic', en: 'Clinic', ar: 'طبي' },
+    { id: 'geo', en: 'Blueprint', ar: 'هندسي' },
+    { id: 'dental', en: 'Enamel', ar: 'أسنان' },
+    { id: 'neon', en: 'Neon wire', ar: 'نيون' },
+    { id: 'paper', en: 'Paper print', ar: 'ورقي' }
+  ];
+
+  function shapeLabel(sh) {
+    return state.settings.lang === 'ar' ? sh.ar : sh.en;
+  }
+
+  function buildPreview(shapeId) {
+    var stage = document.createElement('div');
+    stage.className = 'shape-opt__stage';
+    var pv = document.createElement('div');
+    pv.className = 'pv';
+    pv.setAttribute('data-shape', shapeId);
+    var cube = document.createElement('div');
+    cube.className = 'cube cube--preview';
+    // three faces are all a 3/4 view shows: front, right, top
+    cube.appendChild(buildFace(0));
+    cube.appendChild(buildFace(1));
+    cube.appendChild(buildTopFace());
+    cube.querySelector('.face--front .face__digits');
+    setDigits(cube.querySelector('.face--front .face__digits'), '45:00');
+    paintRing(cube.querySelector('.face--front'), 0.62, true);
+    pv.appendChild(cube);
+    stage.appendChild(pv);
+    return stage;
+  }
+
+  function renderShapeGrid() {
+    var host = $('shape-grid');
+    if (!host) return;
+    host.innerHTML = '';
+    SHAPES.forEach(function (sh) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shape-opt' + (state.settings.cubeLook === sh.id ? ' on' : '');
+      b.dataset.v = sh.id;
+      b.appendChild(buildPreview(sh.id));
+      var nm = document.createElement('span');
+      nm.className = 'shape-opt__name';
+      nm.textContent = shapeLabel(sh);
+      b.appendChild(nm);
+      host.appendChild(b);
+    });
+  }
+
   function applySettings() {
     var st = state.settings;
     document.body.classList.toggle('theme-light', st.theme === 'light');
-    document.body.classList.toggle('cube-plain', st.cubeLook === 'plain');
+    document.body.setAttribute('data-shape', st.cubeLook);
     applyLang();
-    var segs = [['set-theme', st.theme], ['set-lang', st.lang], ['set-cube', st.cubeLook]];
+    renderShapeGrid();
+    var segs = [['set-theme', st.theme], ['set-lang', st.lang]];
     segs.forEach(function (pair) {
       var host = $(pair[0]);
       if (!host) return;
@@ -1506,7 +1560,15 @@
     }
     bindSeg('set-theme', 'theme');
     bindSeg('set-lang', 'lang');
-    bindSeg('set-cube', 'cubeLook');
+    var grid = $('shape-grid');
+    if (grid) grid.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-v]') : null;
+      if (!b) return;
+      state.settings.cubeLook = b.dataset.v;
+      buzz(8);
+      applySettings();
+      save();
+    });
     $('set-snd-change').addEventListener('click', function () {
       state.settings.changeSound = !state.settings.changeSound;
       if (state.settings.changeSound) flipSound();
