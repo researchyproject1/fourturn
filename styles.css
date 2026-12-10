@@ -444,7 +444,7 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 /* ---------- 3. medic: porcelain shell, clinical cross, blue digits ---------- */
 [data-shape="medic"] .face{
   background:linear-gradient(178deg,#f7f9fb 0%,#e4e9ef 55%,#cfd6de 100%);
-  border-radius:22%;
+  border-radius:15%;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -18px 26px rgba(120,135,150,.28),0 18px 40px -22px rgba(0,0,0,.5)
 }
 [data-shape="medic"] .face__inner::before{
@@ -510,7 +510,7 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 /* ---------- 5. dental: enamel porcelain, mint accent ---------- */
 [data-shape="dental"] .face{
   background:linear-gradient(178deg,#ffffff 0%,#f1f7f5 50%,#dfe9e6 100%);
-  border-radius:26%;
+  border-radius:17%;
   box-shadow:inset 0 1px 0 #fff,inset 0 -20px 30px rgba(150,175,170,.28),0 20px 44px -24px rgba(0,0,0,.45)
 }
 [data-shape="dental"] .face__inner::before{
@@ -618,3 +618,11 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 .cube--preview .face__ring circle{stroke-width:22}
 body.theme-light .shape-opt{background:rgba(0,0,0,.03)}
 body.theme-light .shape-opt.on{border-color:#14151a;background:rgba(20,21,26,.08)}
+
+/* top faces get their own shading so the lid reads as the same material */
+[data-shape="plain"] .face--top{background:linear-gradient(180deg,#191a1f 0%,#101116 60%,#0a0b0e 100%)}
+[data-shape="medic"] .face--top{background:linear-gradient(180deg,#e9eef4 0%,#d3dae2 70%,#c3ccd6 100%)}
+[data-shape="geo"] .face--top{background:linear-gradient(180deg,#152230 0%,#0c1620 65%,#08111a 100%)}
+[data-shape="dental"] .face--top{background:linear-gradient(180deg,#f4faf8 0%,#dfeae6 70%,#cfdcd8 100%)}
+[data-shape="neon"] .face--top{background:linear-gradient(180deg,#1b0c2c 0%,#100720 65%,#080312 100%)}
+[data-shape="paper"] .face--top{background:linear-gradient(180deg,#efe9dc 0%,#e0d8c7 70%,#d3c9b4 100%)}

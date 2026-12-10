@@ -1272,10 +1272,9 @@
     var cube = document.createElement('div');
     cube.className = 'cube cube--preview';
     // three faces are all a 3/4 view shows: front, right, top
-    cube.appendChild(buildFace(0));
-    cube.appendChild(buildFace(1));
+    for (var i = 0; i < 4; i++) cube.appendChild(buildFace(i));
     cube.appendChild(buildTopFace());
-    cube.querySelector('.face--front .face__digits');
+    cube.appendChild(buildBrandFace('bottom'));
     setDigits(cube.querySelector('.face--front .face__digits'), '45:00');
     paintRing(cube.querySelector('.face--front'), 0.62, true);
     pv.appendChild(cube);
