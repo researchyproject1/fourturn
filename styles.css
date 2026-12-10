@@ -380,7 +380,8 @@ body.theme-light .switch{background:rgba(0,0,0,.14)}
 body.theme-light .icon-btn{background:rgba(0,0,0,.06);color:#26272c}
 body.theme-light .dash-arrow{background:rgba(0,0,0,.06);color:#3d3f47}
 body.theme-light .dash-card,body.theme-light .set-group{box-shadow:0 1px 2px rgba(0,0,0,.05)}
-body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7}
+body.theme-light .top-led__line{color:#f4f5f7}
+/* menu labels keep their per-shape ink so they stay readable on light faces */
 
 /* ---------- permissions ---------- */
 .perm-btn{
@@ -440,6 +441,7 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 }
 [data-shape="plain"] .face__digits .seg{stroke:#e9eaee;stroke-width:8}
 [data-shape="plain"] .face__digits{filter:none}
+[data-shape="plain"] .face__menu-label{color:#f4f5f7}
 
 /* ---------- 3. medic: porcelain shell, clinical cross, blue digits ---------- */
 [data-shape="medic"] .face{
