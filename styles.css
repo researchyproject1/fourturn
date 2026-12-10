@@ -444,7 +444,7 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 /* ---------- 3. medic: porcelain shell, clinical cross, blue digits ---------- */
 [data-shape="medic"] .face{
   background:linear-gradient(178deg,#f7f9fb 0%,#e4e9ef 55%,#cfd6de 100%);
-  border-radius:15%;
+  border-radius:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -18px 26px rgba(120,135,150,.28),0 18px 40px -22px rgba(0,0,0,.5)
 }
 [data-shape="medic"] .face__inner::before{
@@ -477,7 +477,7 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 /* ---------- 4. geo: engineering blueprint, sharp bevels ---------- */
 [data-shape="geo"] .face{
   background:linear-gradient(178deg,#1a2530 0%,#0e1720 60%,#070d13 100%);
-  border-radius:3%;
+  border-radius:0;
   box-shadow:inset 0 0 0 1px rgba(90,220,255,.35),0 16px 34px -20px rgba(0,0,0,.8)
 }
 [data-shape="geo"] .face__inner::before{
@@ -510,7 +510,7 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 /* ---------- 5. dental: enamel porcelain, mint accent ---------- */
 [data-shape="dental"] .face{
   background:linear-gradient(178deg,#ffffff 0%,#f1f7f5 50%,#dfe9e6 100%);
-  border-radius:17%;
+  border-radius:0;
   box-shadow:inset 0 1px 0 #fff,inset 0 -20px 30px rgba(150,175,170,.28),0 20px 44px -24px rgba(0,0,0,.45)
 }
 [data-shape="dental"] .face__inner::before{
@@ -543,7 +543,7 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 /* ---------- 6. neon wireframe: hollow glowing digits ---------- */
 [data-shape="neon"] .face{
   background:linear-gradient(178deg,#120a1e 0%,#0a0614 60%,#05030b 100%);
-  border-radius:14%;
+  border-radius:0;
   box-shadow:inset 0 0 0 1.5px rgba(255,64,190,.55),inset 0 0 26px rgba(120,0,255,.35),0 18px 40px -20px rgba(255,0,190,.35)
 }
 [data-shape="neon"] .face__inner::before{
@@ -569,7 +569,7 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 /* ---------- 7. paper: printed matte card, dot grid, ink digits ---------- */
 [data-shape="paper"] .face{
   background:linear-gradient(178deg,#f3efe6 0%,#e9e3d6 60%,#ddd5c4 100%);
-  border-radius:6%;
+  border-radius:0;
   box-shadow:inset 0 1px 0 #fffdf8,inset 0 -14px 22px rgba(120,105,80,.22),0 16px 34px -20px rgba(0,0,0,.45)
 }
 [data-shape="paper"] .face__inner::before{
@@ -618,6 +618,45 @@ body.theme-light .top-led__line,body.theme-light .face__menu-label{color:#f4f5f7
 .cube--preview .face__ring circle{stroke-width:22}
 body.theme-light .shape-opt{background:rgba(0,0,0,.03)}
 body.theme-light .shape-opt.on{border-color:#14151a;background:rgba(20,21,26,.08)}
+
+/* ---------- top face sits flush: no plate rim, no dark band that reads as a gap ---------- */
+[data-shape="medic"] .face--top,
+[data-shape="dental"] .face--top,
+[data-shape="paper"] .face--top,
+[data-shape="geo"] .face--top,
+[data-shape="neon"] .face--top,
+[data-shape="plain"] .face--top{
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.10)
+}
+[data-shape="medic"] .face--top .face__inner::before{
+  inset:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(180deg,#f2f6fa 0%,#e2e8ef 65%,#d5dce4 100%)
+}
+[data-shape="dental"] .face--top .face__inner::before{
+  inset:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(180deg,#fbfefd 0%,#edf6f3 65%,#e0ece8 100%)
+}
+[data-shape="paper"] .face--top .face__inner::before{
+  inset:0;border-radius:0;box-shadow:none;
+  background:
+    radial-gradient(rgba(90,78,58,.16) 1px,transparent 1.6px) 0 0/9% 9%,
+    linear-gradient(180deg,#f7f2e7 0%,#ece5d6 100%)
+}
+[data-shape="geo"] .face--top .face__inner::before{
+  inset:0;border-radius:0;box-shadow:none;
+  background:
+    repeating-linear-gradient(0deg,rgba(94,224,255,.08) 0 1px,transparent 1px 9%),
+    repeating-linear-gradient(90deg,rgba(94,224,255,.08) 0 1px,transparent 1px 9%),
+    linear-gradient(180deg,#16242f 0%,#0b151d 100%)
+}
+[data-shape="neon"] .face--top .face__inner::before{
+  inset:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(180deg,#1d0d2f 0%,#0c0518 100%)
+}
+[data-shape="plain"] .face--top .face__inner::before{
+  inset:0;border-radius:0;box-shadow:none;
+  background:linear-gradient(180deg,#181a1f 0%,#0c0d11 100%)
+}
 
 /* top faces get their own shading so the lid reads as the same material */
 [data-shape="plain"] .face--top{background:linear-gradient(180deg,#191a1f 0%,#101116 60%,#0a0b0e 100%)}
