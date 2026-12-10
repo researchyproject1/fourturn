@@ -667,3 +667,32 @@ body.theme-light .shape-opt.on{border-color:#14151a;background:rgba(20,21,26,.08
 [data-shape="dental"] .face--top{background:linear-gradient(180deg,#f4faf8 0%,#dfeae6 70%,#cfdcd8 100%)}
 [data-shape="neon"] .face--top{background:linear-gradient(180deg,#1b0c2c 0%,#100720 65%,#080312 100%)}
 [data-shape="paper"] .face--top{background:linear-gradient(180deg,#efe9dc 0%,#e0d8c7 70%,#d3c9b4 100%)}
+
+
+
+/* ================= MEDICAL: white lab coat + stethoscope ================= */
+[data-shape="medic"] .face__inner::after{
+  content:'';position:absolute;inset:0;width:auto;height:auto;border-radius:inherit;pointer-events:none;opacity:1;
+  background:
+    radial-gradient(circle at 50% 70%, rgba(22,50,79,.55) 0 2.6%, transparent 2.9%),
+    radial-gradient(circle at 50% 82%, rgba(22,50,79,.55) 0 2.6%, transparent 2.9%),
+    radial-gradient(circle at 50% 94%, rgba(22,50,79,.55) 0 2.6%, transparent 2.9%),
+    linear-gradient(126deg, transparent 0 48.4%, rgba(22,50,79,.34) 48.4% 49.4%, transparent 49.4% 100%) 0 0/50% 30% no-repeat,
+    linear-gradient(234deg, transparent 0 48.4%, rgba(22,50,79,.34) 48.4% 49.4%, transparent 49.4% 100%) 100% 0/50% 30% no-repeat;
+}
+[data-shape="medic"] .face{background:linear-gradient(178deg,#fbfcfe 0%,#eef1f6 55%,#dde3ea 100%)}
+
+[data-shape="medic"] .face--top::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none'%3E%3Cpath d='M56 0 L100 50 L74 0 Z' fill='%23ffffff' stroke='%23b9c8d8' stroke-width='2.2'/%3E%3Cpath d='M144 0 L100 50 L126 0 Z' fill='%23ffffff' stroke='%23b9c8d8' stroke-width='2.2'/%3E%3Cpath d='M28 18 C 36 74 70 92 100 80 C 130 92 164 74 172 18' stroke='%2316324f' stroke-width='6' stroke-linecap='round' opacity='.9'/%3E%3Ccircle cx='28' cy='14' r='7' fill='%2316324f'/%3E%3Ccircle cx='172' cy='14' r='7' fill='%2316324f'/%3E%3Ccircle cx='100' cy='90' r='12' fill='%23eef3f8' stroke='%2316324f' stroke-width='5.5'/%3E%3Ccircle cx='100' cy='90' r='3.6' fill='%2316324f'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+[data-shape="medic"] .face--top .top-led{transform:translateY(34%) scale(.92)}
+
+/* ================= DENTAL: molar tooth sitting on the lid ================= */
+[data-shape="dental"] .face--top::after{
+  content:'';position:absolute;left:50%;top:44%;width:56%;height:56%;
+  transform:translate(-50%,-50%) rotate(-88deg);pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 9 C64 9 77 16 81 28 C85 40 81 51 76 61 C72 70 70 81 66 89 C62 97 55 96 52 87 C50 81 50 75 50 71 C50 75 50 81 48 87 C45 96 38 97 34 89 C30 81 28 70 24 61 C19 51 15 40 19 28 C23 16 36 9 50 9 Z' fill='%23ffffff' stroke='%23a9c8bd' stroke-width='2.4'/%3E%3Cellipse cx='37' cy='33' rx='9' ry='7' fill='%23eef7f4'/%3E%3Cellipse cx='63' cy='33' rx='9' ry='7' fill='%23eef7f4'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 4px 5px rgba(30,70,60,.30));
+}
+[data-shape="dental"] .face--top .top-led{transform:translateY(72%) scale(.78)}

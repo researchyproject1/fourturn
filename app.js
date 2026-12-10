@@ -1252,7 +1252,7 @@
   var SHAPES = [
     { id: 'classic', en: 'Classic', ar: 'كلاسيكي' },
     { id: 'plain', en: 'Plain black', ar: 'أسود بسيط' },
-    { id: 'medic', en: 'Clinic', ar: 'طبي' },
+    { id: 'medic', en: 'Medical', ar: 'طبي' },
     { id: 'geo', en: 'Blueprint', ar: 'هندسي' },
     { id: 'dental', en: 'Enamel', ar: 'أسنان' },
     { id: 'neon', en: 'Neon wire', ar: 'نيون' },
@@ -1877,6 +1877,7 @@
   }
 
   function boot() {
+    var bootStart = Date.now();
     buildCube(landingCube);
     landingCube.classList.add('cube--menu');
     buildCube(runCube);
@@ -1897,6 +1898,16 @@
     applySettings();
     goLanding();
     if (state.savedSession) showContinue(true);
+
+    // dismiss the splash once the first screen has painted
+    var sp = document.getElementById('splash');
+    if (sp) {
+      var wait = Math.max(0, 260 - (Date.now() - bootStart));
+      setTimeout(function () {
+        sp.classList.add('gone');
+        setTimeout(function () { if (sp.parentNode) sp.remove(); }, 380);
+      }, wait);
+    }
   }
 
   boot();
