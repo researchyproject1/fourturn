@@ -147,7 +147,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* top face: LED minutes + MIN, same pixel style as the front digits */
 .stage--landing{touch-action:none}
 /* home cube: the cube is the whole interface, one menu entry per face */
-#screen-landing{--s:min(86vw,44vh)}
+#screen-landing{--s:min(78vw,40vh)}
 #screen-landing .landing-copy,
 #screen-landing .actions{display:none}
 .face__menu{display:none}
