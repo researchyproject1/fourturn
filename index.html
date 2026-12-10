@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#08080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Digital Pomodoro Cube</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ============ LANDING ============ -->
+  <section class="screen" id="screen-landing">
+    <div class="stage stage--landing">
+      <div class="cube cube--spin" id="landing-cube"></div>
+      <div class="shadow"></div>
+    </div>
+    <div class="landing-copy">
+      <h1 class="brand">Digital Pomodoro Cube</h1>
+      <p class="tagline">Swipe between four timers</p>
+    </div>
+    <button class="icon-btn icon-btn--help" id="btn-help-home" type="button" aria-label="Help">?</button>
+    <div class="actions">
+      <button class="pill" id="btn-start" type="button">Start New</button>
+      <button class="ghost ghost--wide" id="btn-continue" type="button" hidden>Continue</button>
+      <button class="ghost ghost--wide" id="btn-dashboard" type="button">Dashboard</button>
+    </div>
+  </section>
+
+  <!-- ============ SETUP ============ -->
+  <section class="screen hidden" id="screen-setup">
+    <header class="setup-head">
+      <h2>Four timers</h2>
+      <p>Pick a type and a length for each one</p>
+    </header>
+    <ul class="setup-list" id="setup-list"></ul>
+    <div class="actions actions--row">
+      <button class="ghost" id="btn-back-landing" type="button">Back</button>
+      <button class="pill" id="btn-run" type="button">Start</button>
+    </div>
+    <p class="fine" id="perm-note" hidden></p>
+    <button class="flip" id="btn-mirror" type="button">Swipe or rotation feels reversed? Tap here</button>
+  </section>
+
+  <!-- ============ RUN ============ -->
+  <section class="screen hidden" id="screen-run">
+    <button class="icon-btn" id="btn-exit" type="button" aria-label="Back">&#8592;</button>
+    <button class="icon-btn icon-btn--help" id="btn-help-run" type="button" aria-label="Help">?</button>
+    <div class="stage stage--run">
+      <div class="cube" id="run-cube"></div>
+      <div class="shadow"></div>
+    </div>
+    <div class="run-foot">
+      <p class="hint" id="hint">Swipe to change the timer</p>
+    </div>
+  </section>
+
+  <!-- ============ FINISHED ============ -->
+  <section class="screen hidden" id="screen-finished">
+    <div class="done-wrap">
+      <p class="done-kicker">4 / 4</p>
+      <h2 class="done-title">Pomodoro finished</h2>
+      <p class="done-sub">All four timers are done. Restart to run them again, or go back to the main menu.</p>
+    </div>
+    <div class="actions">
+      <button class="pill" id="btn-restart" type="button">Restart</button>
+      <button class="ghost ghost--wide" id="btn-main-menu" type="button">Main menu</button>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="screen hidden" id="screen-dashboard">
+    <button class="icon-btn" id="btn-dash-back" type="button" aria-label="Back">&#8592;</button>
+    <header class="dash-head">
+      <h2>Dashboard</h2>
+      <p>Minutes per type, day by day</p>
+    </header>
+    <div class="dash-scroll">
+      <section class="dash-card">
+        <header class="dash-card__head">
+          <button class="dash-arrow" id="day-prev" type="button" aria-label="Previous day">&#8250;</button>
+          <span class="dash-card__title" id="day-title"></span>
+          <button class="dash-arrow" id="day-next" type="button" aria-label="Next day" hidden>&#8249;</button>
+        </header>
+        <ul class="dash-rows" id="day-rows"></ul>
+      </section>
+      <section class="dash-card">
+        <header class="dash-card__head">
+          <button class="dash-arrow" id="week-prev" type="button" aria-label="Previous week">&#8250;</button>
+          <span class="dash-card__title dash-card__title--num" id="week-title" dir="ltr"></span>
+          <button class="dash-arrow" id="week-next" type="button" aria-label="Next week" hidden>&#8249;</button>
+        </header>
+        <ul class="dash-rows" id="week-rows"></ul>
+      </section>
+      <section class="dash-card">
+        <header class="dash-card__head">
+          <button class="dash-arrow" id="month-prev" type="button" aria-label="Previous month">&#8250;</button>
+          <span class="dash-card__title" id="month-title"></span>
+          <button class="dash-arrow" id="month-next" type="button" aria-label="Next month" hidden>&#8249;</button>
+        </header>
+        <ul class="dash-rows" id="month-rows"></ul>
+      </section>
+      <section class="dash-card">
+        <header class="dash-card__head">
+          <span class="dash-card__title" id="range-title">From - To</span>
+        </header>
+        <div class="range-inputs">
+          <div class="date-field"><span>From</span><button class="date-btn" id="range-from-btn" type="button">—</button><input class="date-native" type="date" id="range-from"></div>
+          <div class="date-field"><span>To</span><button class="date-btn" id="range-to-btn" type="button">—</button><input class="date-native" type="date" id="range-to"></div>
+        </div>
+        <ul class="dash-rows" id="range-rows"></ul>
+      </section>
+    </div>
+  </section>
+
+  <button class="perm-btn" id="perm-btn" type="button" hidden>
+    <span class="perm-dot"></span>Permissions
+  </button>
+
+  <div class="sheet-wrap hidden" id="perm-sheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Permissions">
+      <h3>Permissions</h3>
+      <ul class="perm-list" id="perm-list"></ul>
+      <div class="sheet-actions">
+        <button class="ghost" id="perm-close" type="button">Close</button>
+        <button class="pill" id="perm-retry" type="button">Try again</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-wrap hidden" id="help-sheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Gesture help">
+      <h3>Digital Pomodoro Cube</h3>
+      <ul class="help-list">
+        <li><b>Easiest:</b> swipe on the cube with your finger. Swiping from right to left goes to the next timer, left to right goes back. This works with the phone lying flat on the desk.</li>
+        <li><b>By turning:</b> if your phone has a motion sensor, tilt it towards you a little (like reading) while holding it and the timer changes by itself.</li>
+        <li><b>Compass:</b> some phones have a compass, and then turning works even with the phone flat on the desk.</li>
+        <li><b>Permissions:</b> the site needs motion and orientation allowed. If you refused, tap the Permissions button at the top for the exact steps in Safari and Chrome.</li>
+        <li><b>Taps:</b> one tap on the cube pauses the running timer, another tap resumes it. Two quick taps reset the current timer to its full length.</li>
+        <li><b>Nothing changing?</b> Lift the phone off the desk tilted towards you, or just use the swipe. The Permissions panel tells you which sensor is live.</li>
+        <li><b>Reversed?</b> There is one line on the setup screen that flips the swipe and rotation direction in a single tap.</li>
+      </ul>
+      <div class="sheet-actions">
+        <button class="ghost" id="help-perms" type="button">Permissions</button>
+        <button class="ghost" id="help-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-wrap hidden" id="cat-sheet">
+    <div class="sheet sheet--cats" role="dialog" aria-modal="true" aria-label="Timer type">
+      <h3>Timer type</h3>
+      <div class="cat-grid">
+        <button class="cat-opt" type="button" data-cat="study">Study</button>
+        <button class="cat-opt" type="button" data-cat="work">Work</button>
+        <button class="cat-opt" type="button" data-cat="rest">Rest</button>
+      </div>
+      <div class="sheet-actions">
+        <button class="ghost" id="cat-cancel" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="countdown"><div class="cd-digits" id="cd-digits"></div></div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
